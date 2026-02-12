@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sepet-SaaS UI (Local)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a33; --text:#e8ecff; --muted:#aab3d6;
+      --ok:#26d07c; --warn:#ffcc66; --bad:#ff6b6b; --line:rgba(255,255,255,.08);
+      --shadow: 0 14px 45px rgba(0,0,0,.35); --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(110,168,255,.18), transparent 60%),
+                  radial-gradient(900px 600px at 85% 25%, rgba(38,208,124,.10), transparent 55%),
+                  radial-gradient(900px 700px at 50% 90%, rgba(255,204,102,.10), transparent 55%),
+                  var(--bg);
+    }
+    header{
+      padding:18px 20px; border-bottom:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(18,26,51,.92), rgba(18,26,51,.35));
+      position:sticky; top:0; z-index:5; backdrop-filter: blur(8px);
+    }
+    header .row{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; }
+    .pill{ font-size:12px; color:var(--muted); border:1px solid var(--line); padding:6px 10px; border-radius:999px; background: rgba(255,255,255,.03); }
+    .mono{ font-family: var(--mono); }
+    main{ padding:18px 20px 50px; max-width:1200px; margin:0 auto; display:grid; gap:14px; }
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:14px; }
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+    @media (max-width: 980px){ .grid, .grid2{ grid-template-columns:1fr; } }
+    .card{ background: rgba(18,26,51,.75); border:1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow:hidden; }
+    .card .hd{ padding:14px 14px 10px; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); background: rgba(0,0,0,.12); }
+    .card .hd h2{ margin:0; font-size:14px; font-weight:800; }
+    .card .hd p{ margin:6px 0 0; font-size:12px; color: var(--muted); line-height:1.35; }
+    .card .bd{ padding:14px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .col{ display:flex; flex-direction:column; gap:6px; min-width: 160px; flex: 1; }
+    label{ font-size:12px; color: var(--muted); }
+    input, select, button, textarea{
+      font-family: inherit; font-size: 14px; color: var(--text);
+      border:1px solid var(--line); background: rgba(255,255,255,.04);
+      border-radius: 12px; padding: 10px 12px; outline:none;
+    }
+    textarea{ min-height: 180px; font-family: var(--mono); font-size: 12px; }
+    button{ cursor:pointer; background: rgba(110,168,255,.18); border-color: rgba(110,168,255,.28); font-weight:800; transition: .12s ease; }
+    button:hover{ transform: translateY(-1px); }
+    button:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+    .btn-ghost{ background: rgba(255,255,255,.03); border-color: var(--line); font-weight:700; }
+    .btn-ok{ background: rgba(38,208,124,.16); border-color: rgba(38,208,124,.26); }
+    .btn-warn{ background: rgba(255,204,102,.14); border-color: rgba(255,204,102,.25); }
+    .status{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color: var(--muted); }
+    .dot{ width:10px; height:10px; border-radius: 999px; background: rgba(255,255,255,.2); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 3px rgba(38,208,124,.18); }
+    .dot.bad{ background: var(--bad); box-shadow: 0 0 0 3px rgba(255,107,107,.18); }
+    .dot.warn{ background: var(--warn); box-shadow: 0 0 0 3px rgba(255,204,102,.18); }
+    .small{ font-size:12px; color: var(--muted); }
+    .hr{ height:1px; background: var(--line); margin:12px 0; }
+    .kpi{ display:flex; gap:10px; flex-wrap:wrap; }
+    .kpi .pill{ max-width: 100%; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list{ display:grid; gap:8px; }
+    .item{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display:flex; gap:10px; align-items:flex-start; justify-content:space-between;
+    }
+    .item .left{ display:flex; flex-direction:column; gap:4px; min-width: 0; }
+    .item .title{ font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item .meta{ font-size:12px; color: var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tag{ font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color: var(--muted); background: rgba(0,0,0,.12); }
+    .tag.ok{ border-color: rgba(38,208,124,.25); color: rgba(38,208,124,.95); background: rgba(38,208,124,.10); }
+    .tag.warn{ border-color: rgba(255,204,102,.25); color: rgba(255,204,102,.95); background: rgba(255,204,102,.10); }
+    .tag.bad{ border-color: rgba(255,107,107,.25); color: rgba(255,107,107,.95); background: rgba(255,107,107,.10); }
+    .hint{
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.10);
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .two{
+      display:grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    @media (max-width: 980px){ .two{ grid-template-columns:1fr; } }
+    .right-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .tabs{ display:flex; gap:8px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+    .tab-btn{ background:none; border:none; border-bottom:2px solid transparent; padding:10px 12px; cursor:pointer; font-weight:700; color:var(--muted); transition:.12s; }
+    .tab-btn.active{ color:var(--text); border-bottom-color:rgba(110,168,255,.4); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="brand">
+      <div style="width:34px;height:34px;border-radius:12px;background:rgba(110,168,255,.18);border:1px solid rgba(110,168,255,.25);display:grid;place-items:center;font-weight:900;">S</div>
+      <div>
+        <div>Sepet-SaaS</div>
+        <div class="small">Local UI • Demo Panel</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="dot warn" id="dot"></span>
+      <span id="statusText">Giriş gerekli…</span>
+      <span class="pill mono" id="whoPill">—</span>
+      <button class="btn-ghost" id="btnClear">Site verisini temizle</button>
+      <button class="btn-ghost" id="btnLogout" disabled>Çıkış</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="grid">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Authentication</h2>
+          <p>Login or create account with /auth/login or /auth/register.</p>
+        </div>
+        <div class="pill mono" id="baseUrlPill">BASE_URL: —</div>
+      </div>
+      <div class="bd">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin">Login</button>
+          <button class="tab-btn" id="tabRegister">Create Account</button>
+        </div>
+
+        <!-- LOGIN TAB -->
+        <div id="loginPanel">
+          <div class="row">
+            <div class="col">
+              <label>Base URL</label>
+              <input id="baseUrl" placeholder="http://localhost:3001" />
+            </div>
+            <div class="col">
+              <label>Marketplace</label>
+              <select id="marketplace">
+                <option value="TRENDYOL">TRENDYOL</option>
+                <option value="HEPSIBURADA">HEPSIBURADA</option>
+                <option value="N11">N11</option>
+                <option value="AMAZON">AMAZON</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>Email</label>
+              <input id="email" placeholder="owner@example.com" />
+            </div>
+            <div class="col">
+              <label>Password</label>
+              <input id="password" type="password" placeholder="••••••••" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="btnLogin" class="btn-ok">Login</button>
+            <button id="btnBootstrap" class="btn-ghost" disabled>Load Bootstrap</button>
+            <button id="btnHealth" class="btn-ghost">Health Check</button>
+            <button id="btnRefreshAll" class="btn-ghost" disabled>Refresh All</button>
+            <span class="small" id="msg"></span>
+          </div>
+
+          <div class="kpi" style="margin-top:10px;">
+            <span class="pill mono" id="kpiToken">token: —</span>
+            <span class="pill mono" id="kpiTenant">tenantId: —</span>
+            <span class="pill mono" id="kpiRole">role: —</span>
+            <span class="pill mono" id="kpiWrite">write: —</span>
+          </div>
+
+          <div class="hint" style="margin-top:10px;">
+            <b>Got 401?</b> Clear localStorage: "Site verisini temizle" → Ctrl+F5 → Login again.
+          </div>
+        </div>
+
+        <!-- REGISTER TAB -->
+        <div id="registerPanel" style="display:none;">
+          <div class="row">
+            <div class="col">
+              <label>Base URL</label>
+              <input id="regBaseUrl" placeholder="http://localhost:3001" />
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>Tenant Name (Organization)</label>
+              <input id="regTenantName" placeholder="Ex: Acme Inc" />
+            </div>
+            <div class="col">
+              <label>Email</label>
+              <input id="regEmail" placeholder="owner@acmeinc.com" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label>Password</label>
+              <input id="regPassword" type="password" placeholder="••••••••" />
+            </div>
+            <div class="col">
+              <label>Full Name (optional)</label>
+              <input id="regName" placeholder="John Doe" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="btnRegister" class="btn-ok">Create Account</button>
+            <span class="small" id="regMsg"></span>
+          </div>
+
+          <div class="hint" style="margin-top:10px;">
+            <b>On success:</b> You will be automatically logged in. Save your password securely.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Debug / Results</h2>
+          <p>API responses and status appear here as JSON.</p>
+        </div>
+        <div class="right-actions">
+          <span class="tag" id="tagBoot">bootstrap: —</span>
+          <span class="tag" id="tagSettings">settings: —</span>
+          <span class="tag" id="tagProducts">products: —</span>
+          <span class="tag" id="tagCosts">costs: —</span>
+          <span class="tag" id="tagCalc">calc: —</span>
+        </div>
+      </div>
+      <div class="bd">
+        <label>Result</label>
+        <textarea id="resultBox" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Marketplace Settings</h2>
+          <p>Per-marketplace configuration: currency, fees, shipping tiers.</p>
+        </div>
+        <div class="right-actions">
+          <button id="btnSettingsLoad" class="btn-ghost" disabled>Load</button>
+          <button id="btnSettingsSave" class="btn-ok" disabled>Save</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="two">
+          <div class="col">
+            <label>Currency</label>
+            <select id="setCurrency">
+              <option value="TRY">TRY</option>
+              <option value="EUR">EUR</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Service Fee (TRY)</label>
+            <input id="setServiceFee" placeholder="13.18" />
+          </div>
+          <div class="col">
+            <label>Commission Rate (0-1)</label>
+            <input id="setCommissionRate" placeholder="0.18" />
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <label>Shipping Tiers (JSON)</label>
+        <textarea id="setShippingRules" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Products</h2>
+          <p>Catalog for this tenant. Select a product to add costs.</p>
+        </div>
+        <div class="right-actions">
+          <button id="btnProductsLoad" class="btn-ghost" disabled>Refresh</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="two">
+          <div class="col">
+            <label>Product Name</label>
+            <input id="newProdName" placeholder="Ex: Premium Widget" />
+          </div>
+          <div class="col">
+            <label>SKU (optional)</label>
+            <input id="newProdSku" placeholder="Ex: WID-001" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnProductCreate" class="btn-ok" disabled>Add Product</button>
+          <span class="small" id="prodMsg"></span>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <span class="tag" id="tagSelectedProd">selected: —</span>
+          <button id="btnClearSelected" class="btn-ghost" disabled>Clear Selection</button>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="list" id="productsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Costs</h2>
+          <p>Cost entries for selected product.</p>
+        </div>
+        <div class="right-actions">
+          <button id="btnCostsLoad" class="btn-ghost" disabled>Refresh</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="hint" id="costsHint">Select a product first.</div>
+
+        <div id="costsPanel" style="display:none;">
+          <div class="two">
+            <div class="col">
+              <label>Cost Amount</label>
+              <input id="newCostAmount" placeholder="10.50" />
+            </div>
+            <div class="col">
+              <label>Currency</label>
+              <select id="newCostCurrency">
+                <option value="TRY">TRY</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="btnCostCreate" class="btn-ok" disabled>Add Cost</button>
+            <span class="small" id="costMsg"></span>
+          </div>
+
+          <div class="hr"></div>
+          <div class="list" id="costsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <h2>Profit Calculator</h2>
+          <p>Single item + cart profit calculations.</p>
+        </div>
+        <div class="right-actions">
+          <button id="btnCalcRun" class="btn-warn" disabled>Calculate</button>
+          <button id="btnCartRun" class="btn-warn" disabled>Cart Calc</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="hint" id="calcHint">Select a product first.</div>
+
+        <div id="calcPanel" style="display:none;">
+          <div class="two">
+            <div class="col">
+              <label>Sale Price</label>
+              <input id="salePrice" placeholder="199.99" />
+            </div>
+            <div class="col">
+              <label>Sale Currency</label>
+              <select id="saleCurrency">
+                <option value="TRY">TRY</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Quantity</label>
+              <input id="quantity" placeholder="1" />
+            </div>
+          </div>
+
+          <div class="two" style="margin-top:10px;">
+            <div class="col">
+              <label>FX Rate (Sale→TRY)</label>
+              <input id="fxSaleToTRY" placeholder="1" />
+            </div>
+            <div class="col">
+              <label>FX Rate (Cost→TRY)</label>
+              <input id="fxCostToTRY" placeholder="1" />
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="kpi">
+            <span class="pill mono" id="kpiProfit">profitTRY: —</span>
+            <span class="pill mono" id="kpiSale">saleTRY: —</span>
+            <span class="pill mono" id="kpiFees">fees: —</span>
+            <span class="pill mono" id="kpiCost">costTRY: —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const store = {
+    get baseUrl(){ return localStorage.getItem("sepet.baseUrl") || "http://localhost:3001"; },
+    set baseUrl(v){ localStorage.setItem("sepet.baseUrl", v); },
+
+    get token(){ return localStorage.getItem("sepet.token") || ""; },
+    set token(v){ localStorage.setItem("sepet.token", v || ""); },
+
+    get tenantId(){ return localStorage.getItem("sepet.tenantId") || ""; },
+    set tenantId(v){ localStorage.setItem("sepet.tenantId", v || ""); },
+
+    get role(){ return localStorage.getItem("sepet.role") || ""; },
+    set role(v){ localStorage.setItem("sepet.role", v || ""); },
+
+    get selectedProductId(){ return localStorage.getItem("sepet.selectedProductId") || ""; },
+    set selectedProductId(v){ localStorage.setItem("sepet.selectedProductId", v || ""); },
+
+    get selectedProductName(){ return localStorage.getItem("sepet.selectedProductName") || ""; },
+    set selectedProductName(v){ localStorage.setItem("sepet.selectedProductName", v || ""); },
+  };
+
+  const state = {
+    bootstrap: null,
+    marketplaceSettings: null,
+    products: [],
+    latestCostsByProductId: {},
+    costs: [],
+  };
+
+  function isWriterRole() {
+    const r = String(store.role || "").toUpperCase();
+    return r === "OWNER" || r === "ADMIN";
+  }
+
+  function setTag(id, kind, text){
+    const el = $(id);
+    el.classList.remove("ok","warn","bad");
+    el.classList.add("tag");
+    if (kind) el.classList.add(kind);
+    el.textContent = text;
+  }
+
+  function setStatus(kind, text, who){
+    const dot = $("dot");
+    dot.classList.remove("ok","bad","warn");
+    dot.classList.add(kind);
+    $("statusText").textContent = text;
+    $("whoPill").textContent = who || "—";
+  }
+
+  function setMsg(text, kind){
+    $("msg").textContent = text || "";
+    $("msg").style.color = kind === "bad" ? "var(--bad)" : kind === "ok" ? "var(--ok)" : "var(--muted)";
+  }
+
+  function setLocalMsg(elId, text, kind){
+    const el = $(elId);
+    el.textContent = text || "";
+    el.style.color = kind === "bad" ? "var(--bad)" : kind === "ok" ? "var(--ok)" : "var(--muted)";
+  }
+
+  function headers(){
+    const h = { "Content-Type":"application/json" };
+    if (store.token) h["Authorization"] = "Bearer " + store.token;
+    if (store.tenantId) h["X-Tenant-Id"] = store.tenantId;
+    return h;
+  }
+
+  async function api(path, opts={}){
+    const base = store.baseUrl.replace(/\/+$/,"");
+    const res = await fetch(base + path, {
+      ...opts,
+      headers: { ...headers(), ...(opts.headers||{}) },
+    });
+
+    const txt = await res.text();
+    let json = null;
+    try { json = txt ? JSON.parse(txt) : null; } catch {}
+
+    if (!res.ok){
+      const err = json?.error || ("HTTP " + res.status);
+      const details = json?.details ? (" • " + json.details) : "";
+      const extra = (!json && txt) ? (" • " + txt.slice(0, 180)) : "";
+      throw new Error(err + details + extra);
+    }
+    return json;
+  }
+
+  function renderBaseUrl(){
+    $("baseUrl").value = store.baseUrl;
+    $("regBaseUrl").value = store.baseUrl;
+    $("baseUrlPill").textContent = "BASE_URL: " + store.baseUrl;
+  }
+
+  function renderKpi(){
+    $("kpiToken").textContent  = "token: " + (store.token ? (store.token.slice(0,18) + "…") : "—");
+    $("kpiTenant").textContent = "tenantId: " + (store.tenantId || "—");
+    $("kpiRole").textContent   = "role: " + (store.role || "—");
+    $("kpiWrite").textContent  = "write: " + (isWriterRole() ? "YES" : "NO");
+  }
+
+  function enableAuthedUi(enabled){
+    $("btnLogout").disabled = !enabled;
+    $("btnBootstrap").disabled = !enabled;
+    $("btnRefreshAll").disabled = !enabled;
+
+    $("btnSettingsLoad").disabled = !enabled;
+    $("btnProductsLoad").disabled = !enabled;
+    $("btnCostsLoad").disabled = !enabled;
+
+    const writer = enabled && isWriterRole();
+    $("btnSettingsSave").disabled = !writer;
+    $("btnProductCreate").disabled = !writer;
+    $("btnCostCreate").disabled = !writer;
+
+    $("btnClearSelected").disabled = !enabled;
+  }
+
+  function base64UrlToUtf8(b64url){
+    const b64 = String(b64url).replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+    const str = atob(b64 + pad);
+    try {
+      return decodeURIComponent(Array.from(str).map(c => "%" + c.charCodeAt(0).toString(16).padStart(2,"0")).join(""));
+    } catch {
+      return str;
+    }
+  }
+
+  function decodeJwt(token){
+    try{
+      const parts = String(token||"").split(".");
+      if (parts.length < 2) return null;
+      const payload = JSON.parse(base64UrlToUtf8(parts[1]));
+      return payload;
+    }catch{
+      return null;
+    }
+  }
+
+  function deriveCtxFromToken(token){
+    const p = decodeJwt(token);
+    if (!p) return { tenantId:"", role:"", memberships:[] };
+
+    const memberships = Array.isArray(p.memberships) ? p.memberships : [];
+    const first = memberships[0] || {};
+    return {
+      tenantId: String(first.tenantId || ""),
+      role: String(first.role || ""),
+      memberships
+    };
+  }
+
+  function extractLoginContext(loginResp){
+    const token =
+      loginResp?.token ||
+      loginResp?.data?.token ||
+      loginResp?.accessToken ||
+      loginResp?.data?.accessToken ||
+      "";
+
+    let tenantId =
+      loginResp?.data?.tenantId ||
+      loginResp?.tenantId ||
+      loginResp?.data?.memberships?.[0]?.tenantId ||
+      loginResp?.memberships?.[0]?.tenantId ||
+      "";
+
+    let role =
+      loginResp?.data?.role ||
+      loginResp?.role ||
+      loginResp?.data?.memberships?.[0]?.role ||
+      loginResp?.memberships?.[0]?.role ||
+      "";
+
+    if (token && (!tenantId || !role)){
+      const d = deriveCtxFromToken(token);
+      if (!tenantId) tenantId = d.tenantId;
+      if (!role) role = d.role;
+    }
+
+    return { token, tenantId, role };
+  }
+
+  function ensureAuthed(){
+    if (!store.token || !store.tenantId){
+      throw new Error("AUTH_REQUIRED (token/tenantId missing) — Clear site data + login again.");
+    }
+  }
+
+  async function doHealth(){
+    try{
+      store.baseUrl = $("baseUrl").value.trim() || "http://localhost:3001";
+      renderBaseUrl();
+      const h = await api("/health", { method:"GET" });
+      $("resultBox").value = JSON.stringify(h, null, 2);
+      setStatus("ok", "Backend online (health OK)", store.tenantId ? ("tenant=" + store.tenantId) : "—");
+      setMsg("Health OK ✅", "ok");
+    }catch(e){
+      setStatus("bad", "Backend not reachable", "—");
+      setMsg("Health error: " + e.message, "bad");
+    }
+  }
+
+  async function doLogin(){
+    try{
+      store.baseUrl = $("baseUrl").value.trim() || "http://localhost:3001";
+      renderBaseUrl();
+
+      const email = $("email").value.trim();
+      const password = $("password").value;
+
+      if (!email || !password){
+        setMsg("Email and password required.", "bad");
+        return;
+      }
+
+      const loginResp = await api("/auth/login", {
+        method:"POST",
+        body: JSON.stringify({ email, password })
+      });
+
+      const ctx = extractLoginContext(loginResp);
+      if (!ctx.token) throw new Error("TOKEN_MISSING");
+      if (!ctx.tenantId) throw new Error("TENANTID_MISSING (login response + token decode failed)");
+      if (!ctx.role) ctx.role = "UNKNOWN";
+
+      store.token = ctx.token;
+      store.tenantId = ctx.tenantId;
+      store.role = ctx.role;
+
+      renderKpi();
+      enableAuthedUi(true);
+
+      setStatus("ok", "Login successful", `${email} • ${store.role} • ${store.tenantId}`);
+      setMsg("Login OK ✅ Loading bootstrap…", "ok");
+      $("resultBox").value = JSON.stringify(loginResp, null, 2);
+
+      await doBootstrap();
+    }catch(e){
+      enableAuthedUi(false);
+      setStatus("bad", "Login failed", "—");
+      setMsg("Login error: " + e.message, "bad");
+    }
+  }
+
+  async function doRegister(){
+    try{
+      store.baseUrl = $("regBaseUrl").value.trim() || "http://localhost:3001";
+      renderBaseUrl();
+
+      const tenantName = $("regTenantName").value.trim();
+      const email = $("regEmail").value.trim();
+      const password = $("regPassword").value;
+      const name = $("regName").value.trim();
+
+      if (!tenantName || !email || !password){
+        setLocalMsg("regMsg", "Tenant name, email, and password required.", "bad");
+        return;
+      }
+
+      const regResp = await api("/auth/register", {
+        method:"POST",
+        body: JSON.stringify({ tenantName, email, password, name: name || undefined })
+      });
+
+      const ctx = extractLoginContext(regResp);
+      if (!ctx.token) throw new Error("TOKEN_MISSING");
+      if (!ctx.tenantId) throw new Error("TENANTID_MISSING");
+
+      store.token = ctx.token;
+      store.tenantId = ctx.tenantId;
+      store.role = ctx.role || "OWNER";
+
+      renderKpi();
+      enableAuthedUi(true);
+
+      // Switch to login tab
+      showTab("login");
+
+      setStatus("ok", "Account created", `${email} • ${store.role}`);
+      setMsg("Account created ✅ Loading bootstrap…", "ok");
+      $("resultBox").value = JSON.stringify(regResp, null, 2);
+
+      await doBootstrap();
+    }catch(e){
+      enableAuthedUi(false);
+      setStatus("bad", "Registration failed", "—");
+      setLocalMsg("regMsg", "Register error: " + e.message, "bad");
+    }
+  }
+
+  function showTab(tab){
+    const isLogin = tab === "login";
+    $("tabLogin").classList.toggle("active", isLogin);
+    $("tabRegister").classList.toggle("active", !isLogin);
+    $("loginPanel").style.display = isLogin ? "block" : "none";
+    $("registerPanel").style.display = isLogin ? "none" : "block";
+  }
+
+  function fillSettingsForm(settings){
+    const fallback = { type:"tiered", tiers:[] };
+    $("setCurrency").value = settings?.currency || "TRY";
+    $("setServiceFee").value = String(settings?.serviceFee ?? "0");
+    $("setCommissionRate").value = String(settings?.commissionRate ?? "0");
+    $("setShippingRules").value = JSON.stringify(settings?.shippingRules ?? fallback, null, 2);
+  }
+
+  async function loadSettings(){
+    ensureAuthed();
+    const mp = $("marketplace").value;
+    const resp = await api("/marketplace-settings/" + mp, { method:"GET" });
+    fillSettingsForm(resp.data);
+    setTag("tagSettings", "ok", "settings: OK");
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+  }
+
+  async function saveSettings(){
+    ensureAuthed();
+    const mp = $("marketplace").value;
+
+    let shippingRules;
+    try{ shippingRules = JSON.parse($("setShippingRules").value || "{}"); }
+    catch{ throw new Error("INVALID_SHIPPING_RULES_JSON"); }
+
+    const body = {
+      currency: $("setCurrency").value,
+      serviceFee: $("setServiceFee").value,
+      commissionRate: $("setCommissionRate").value,
+      shippingRules,
+    };
+
+    const resp = await api("/marketplace-settings/" + mp, { method:"PUT", body: JSON.stringify(body) });
+    fillSettingsForm(resp.data);
+    setTag("tagSettings", "ok", "settings: SAVED");
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+  }
+
+  async function loadProducts(){
+    ensureAuthed();
+    const resp = await api("/products", { method:"GET" });
+    state.products = resp.data || [];
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    renderProducts();
+  }
+
+  async function createProduct(){
+    ensureAuthed();
+    const name = $("newProdName").value.trim();
+    const sku  = $("newProdSku").value.trim();
+    if (!name){ setLocalMsg("prodMsg", "Product name required.", "bad"); return; }
+
+    const resp = await api("/products", { method:"POST", body: JSON.stringify({ name, sku: sku || undefined }) });
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    setLocalMsg("prodMsg", "Product added ✅", "ok");
+    $("newProdName").value = ""; $("newProdSku").value = "";
+    await doBootstrap();
+  }
+
+  function selectProduct(id, name){
+    store.selectedProductId = id || "";
+    store.selectedProductName = name || "";
+    $("tagSelectedProd").textContent = "selected: " + (id ? (name + " • " + id) : "—");
+
+    if (id){
+      $("costsHint").style.display = "none";
+      $("costsPanel").style.display = "block";
+      $("calcHint").style.display = "none";
+      $("calcPanel").style.display = "block";
+      $("btnCalcRun").disabled = false;
+      $("btnCartRun").disabled = false;
+      loadCosts().catch(e => setLocalMsg("costMsg", e.message, "bad"));
+    } else {
+      $("costsHint").style.display = "block";
+      $("costsPanel").style.display = "none";
+      $("calcHint").style.display = "block";
+      $("calcPanel").style.display = "none";
+      $("btnCalcRun").disabled = true;
+      $("btnCartRun").disabled = true;
+    }
+  }
+
+  async function loadCosts(){
+    ensureAuthed();
+    const pid = store.selectedProductId;
+    if (!pid) return;
+    const resp = await api("/costs?productId=" + encodeURIComponent(pid), { method:"GET" });
+    state.costs = resp.data || [];
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    renderCosts();
+  }
+
+  async function createCost(){
+    ensureAuthed();
+    const pid = store.selectedProductId;
+    if (!pid){ setLocalMsg("costMsg", "Select a product first.", "bad"); return; }
+    const amount = $("newCostAmount").value.trim();
+    const currency = $("newCostCurrency").value;
+    if (!amount){ setLocalMsg("costMsg", "Amount required.", "bad"); return; }
+
+    const resp = await api("/costs", { method:"POST", body: JSON.stringify({ productId: pid, amount, currency }) });
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    setLocalMsg("costMsg", "Cost added ✅", "ok");
+    $("newCostAmount").value = "";
+    await doBootstrap();
+    await loadCosts();
+  }
+
+  function renderProducts(){
+    const list = $("productsList");
+    list.innerHTML = "";
+
+    if (!state.products || state.products.length === 0){
+      list.innerHTML = `<div class="hint">No products yet.</div>`;
+      setTag("tagProducts", "warn", "products: 0");
+      return;
+    }
+
+    setTag("tagProducts", "ok", "products: " + state.products.length);
+
+    for (const p of state.products){
+      const isSelected = store.selectedProductId === p.id;
+      const el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML = `
+        <div class="left">
+          <div class="title">${escapeHtml(p.name)}</div>
+          <div class="meta">${p.sku ? ("SKU: " + escapeHtml(p.sku) + " • ") : ""}${p.id}</div>
+        </div>
+        <div class="right-actions">
+          <button class="btn-ghost">${isSelected ? "Selected" : "Select"}</button>
+        </div>
+      `;
+      el.querySelector("button").addEventListener("click", () => selectProduct(p.id, p.name));
+      list.appendChild(el);
+    }
+  }
+
+  function renderCosts(){
+    const list = $("costsList");
+    list.innerHTML = "";
+
+    if (!state.costs || state.costs.length === 0){
+      list.innerHTML = `<div class="hint">No costs for this product.</div>`;
+      setTag("tagCosts", "warn", "costs: 0");
+      return;
+    }
+
+    setTag("tagCosts", "ok", "costs: " + state.costs.length);
+
+    for (const c of state.costs){
+      const el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML = `
+        <div class="left">
+          <div class="title">${escapeHtml(c.amount)} ${escapeHtml(c.currency)}</div>
+          <div class="meta">${c.id}</div>
+        </div>
+      `;
+      list.appendChild(el);
+    }
+  }
+
+  function currencyNeedsFx(cur){ return String(cur||"").toUpperCase() !== "TRY"; }
+
+  async function runCalc(){
+    ensureAuthed();
+    const pid = store.selectedProductId;
+    if (!pid) throw new Error("SELECT_PRODUCT_FIRST");
+
+    const body = {
+      marketplace: $("marketplace").value,
+      productId: pid,
+      salePrice: $("salePrice").value.trim() || "0",
+      saleCurrency: $("saleCurrency").value,
+      quantity: Number($("quantity").value.trim() || "1"),
+      fxSaleToTRY: $("fxSaleToTRY").value.trim() || "1",
+      fxCostToTRY: $("fxCostToTRY").value.trim() || "1",
+    };
+
+    if (!currencyNeedsFx(body.saleCurrency)) delete body.fxSaleToTRY;
+
+    const resp = await api("/calc", { method:"POST", body: JSON.stringify(body) });
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    const b = resp.data?.breakdown || {};
+    $("kpiProfit").textContent = "profitTRY: " + (b.profitTRY ?? "—");
+    $("kpiSale").textContent = "saleTRY: " + (b.saleTRY ?? "—");
+    $("kpiFees").textContent = "fees: comm=" + (b.commissionTRY ?? "0") + " • svc=" + (b.serviceFeeTRY ?? "0") + " • ship=" + (b.shippingTRY ?? "0");
+    $("kpiCost").textContent = "costTRY: " + (b.costTRY ?? "0");
+    setTag("tagCalc", "ok", "calc: OK");
+  }
+
+  async function runCartCalc(){
+    ensureAuthed();
+    const pid = store.selectedProductId;
+    if (!pid) throw new Error("SELECT_PRODUCT_FIRST");
+
+    const item = {
+      productId: pid,
+      salePrice: $("salePrice").value.trim() || "0",
+      saleCurrency: $("saleCurrency").value,
+      quantity: Number($("quantity").value.trim() || "1"),
+      fxSaleToTRY: $("fxSaleToTRY").value.trim() || "1",
+      fxCostToTRY: $("fxCostToTRY").value.trim() || "1",
+    };
+    if (!currencyNeedsFx(item.saleCurrency)) delete item.fxSaleToTRY;
+
+    const body = { marketplace: $("marketplace").value, items:[item] };
+    const resp = await api("/calc/cart", { method:"POST", body: JSON.stringify(body) });
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+    setTag("tagCalc", "ok", "cart: OK");
+  }
+
+  async function doBootstrap(){
+    ensureAuthed();
+    const mp = $("marketplace").value;
+    const qs = new URLSearchParams({ marketplace: mp, limit:"200", offset:"0", includeLatestCost:"1" });
+
+    const resp = await api("/bootstrap?" + qs.toString(), { method:"GET" });
+
+    state.bootstrap = resp.data;
+    state.marketplaceSettings = resp.data.marketplaceSettings || null;
+    state.products = resp.data.products?.items || [];
+    state.latestCostsByProductId = resp.data.latestCostsByProductId || {};
+
+    $("resultBox").value = JSON.stringify(resp, null, 2);
+
+    setTag("tagBoot", "ok", "bootstrap: OK");
+    setTag("tagSettings", state.marketplaceSettings ? "ok" : "warn", "settings: " + (state.marketplaceSettings ? "OK" : "—"));
+    fillSettingsForm(state.marketplaceSettings);
+
+    renderProducts();
+
+    if (store.selectedProductId){
+      const p = state.products.find(x => x.id === store.selectedProductId);
+      if (p) selectProduct(p.id, p.name);
+      else selectProduct("", "");
+    } else {
+      selectProduct("", "");
+    }
+
+    setMsg("Bootstrap OK ✅", "ok");
+  }
+
+  async function refreshAll(){
+    await doBootstrap();
+    await loadSettings().catch(()=>{});
+    if (store.selectedProductId) await loadCosts().catch(()=>{});
+  }
+
+  function clearSite(){
+    localStorage.clear();
+    store.baseUrl = "http://localhost:3001";
+    $("resultBox").value = "";
+    renderBaseUrl();
+    renderKpi();
+    enableAuthedUi(false);
+
+    setTag("tagBoot","warn","bootstrap: —");
+    setTag("tagSettings","warn","settings: —");
+    setTag("tagProducts","warn","products: —");
+    setTag("tagCosts","warn","costs: —");
+    setTag("tagCalc","warn","calc: —");
+
+    setStatus("warn", "Cleared", "—");
+    setMsg("Site data cleared. Ctrl+F5 to refresh.", "ok");
+    selectProduct("", "");
+  }
+
+  function logout(){
+    store.token = "";
+    store.tenantId = "";
+    store.role = "";
+    renderKpi();
+    enableAuthedUi(false);
+    $("resultBox").value = "";
+    setStatus("warn", "Logged out", "—");
+    setMsg("Token cleared.", "ok");
+    selectProduct("", "");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  // Wire events
+  $("btnHealth").addEventListener("click", doHealth);
+  $("btnLogin").addEventListener("click", doLogin);
+  $("btnRegister").addEventListener("click", doRegister);
+  $("btnBootstrap").addEventListener("click", () => doBootstrap().catch(e => setMsg(e.message, "bad")));
+  $("btnRefreshAll").addEventListener("click", () => refreshAll().catch(e => setMsg(e.message, "bad")));
+
+  $("btnSettingsLoad").addEventListener("click", () => loadSettings().catch(e => setMsg(e.message, "bad")));
+  $("btnSettingsSave").addEventListener("click", () => saveSettings().catch(e => setMsg(e.message, "bad")));
+
+  $("btnProductsLoad").addEventListener("click", () => loadProducts().catch(e => setMsg(e.message, "bad")));
+  $("btnProductCreate").addEventListener("click", () => createProduct().catch(e => setLocalMsg("prodMsg", e.message, "bad")));
+
+  $("btnCostsLoad").addEventListener("click", () => loadCosts().catch(e => setLocalMsg("costMsg", e.message, "bad")));
+  $("btnCostCreate").addEventListener("click", () => createCost().catch(e => setLocalMsg("costMsg", e.message, "bad")));
+
+  $("btnCalcRun").addEventListener("click", () => runCalc().catch(e => setMsg("Calc error: " + e.message, "bad")));
+  $("btnCartRun").addEventListener("click", () => runCartCalc().catch(e => setMsg("Cart error: " + e.message, "bad")));
+
+  $("btnLogout").addEventListener("click", logout);
+  $("btnClear").addEventListener("click", clearSite);
+
+  $("tabLogin").addEventListener("click", () => showTab("login"));
+  $("tabRegister").addEventListener("click", () => showTab("register"));
+
+  $("marketplace").addEventListener("change", async () => {
+    if (!store.token || !store.tenantId) return;
+    await doBootstrap().catch(e => setMsg(e.message, "bad"));
+  });
+
+  $("baseUrl").addEventListener("change", () => {
+    store.baseUrl = $("baseUrl").value.trim() || "http://localhost:3001";
+    renderBaseUrl();
+  });
+
+  $("regBaseUrl").addEventListener("change", () => {
+    store.baseUrl = $("regBaseUrl").value.trim() || "http://localhost:3001";
+    renderBaseUrl();
+  });
+
+  // Init
+  renderBaseUrl();
+
+  if (store.token && (!store.tenantId || !store.role)){
+    const d = deriveCtxFromToken(store.token);
+    if (!store.tenantId && d.tenantId) store.tenantId = d.tenantId;
+    if (!store.role && d.role) store.role = d.role;
+  }
+
+  renderKpi();
+
+  setTag("tagBoot","warn","bootstrap: —");
+  setTag("tagSettings","warn","settings: —");
+  setTag("tagProducts","warn","products: —");
+  setTag("tagCosts","warn","costs: —");
+  setTag("tagCalc","warn","calc: —");
+
+  if (store.token && store.tenantId){
+    enableAuthedUi(true);
+    setStatus("ok", "Session found", `tenant=${store.tenantId} • role=${store.role || "?"}`);
+    setMsg("Session found. Load bootstrap.", "ok");
+  } else {
+    enableAuthedUi(false);
+    setStatus("warn", "Login required", "—");
+    selectProduct("", "");
+  }
+
+  enableAuthedUi(!!(store.token && store.tenantId));
+</script>
+</body>
+</html>

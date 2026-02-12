@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum CurrencyCode {
+  TRY
+  EUR
+  USD
+}
+
+enum Marketplace {
+  TRENDYOL
+  HEPSIBURADA
+  N11
+  AMAZON
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  products    Product[]
+  settings    MarketplaceSettings[]
+  fxRates     ExchangeRate[]
+  subscriptions Subscription[]
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  name         String?
+  passwordHash String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+}
+
+model Membership {
+  id   String   @id @default(cuid())
+  role UserRole @default(MEMBER)
+
+  tenantId String
+  userId   String
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@index([tenantId])
+}
+
+model Product {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name      String
+  sku       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  costEntries CostEntry[]
+
+  @@index([tenantId])
+}
+
+model CostEntry {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  amount   Decimal
+  currency CurrencyCode
+
+  // maliyetin geçerli olduğu tarih (opsiyonel)
+  effectiveAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model MarketplaceSettings {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  marketplace Marketplace
+
+  // Ayarların para birimi
+  currency CurrencyCode @default(TRY)
+
+  // Ücret/oranlar - null olmasın (0.18 = %18)
+  serviceFee     Decimal @default(0)
+  commissionRate Decimal @default(0)
+
+  // Kargo kuralları (tiered/flat vb. JSON)
+  shippingRules Json @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, marketplace], name: "tenant_marketplace_unique")
+  @@index([tenantId])
+}
+
+model ExchangeRate {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  base  CurrencyCode // genelde TRY
+  quote CurrencyCode // EUR/USD
+  rate  Decimal
+  asOf  DateTime     @default(now())
+
+  @@index([tenantId, asOf])
+  @@index([tenantId, base, quote])
+}
+
+// --- Subscription / Billing models ---
+model SubscriptionPlan {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  priceCents  Int      // price in minor currency units (e.g., kuruş)
+  currency    CurrencyCode @default(TRY)
+  interval    String   // monthly, yearly, trial
+  trialDays   Int?     // optional trial length
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  planId       String
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  status       String   // pending, active, past_due, cancelled
+  startedAt    DateTime?
+  currentPeriodEnd DateTime?
+  cancelAtPeriodEnd Boolean @default(false)
+
+  createdAt    DateTime @default(now())
+
+  invoices Invoice[]
+
+  @@index([tenantId])
+}
+
+model Invoice {
+  id           String   @id @default(cuid())
+  subscriptionId String
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  amountCents  Int
+  currency     CurrencyCode @default(TRY)
+  dueDate      DateTime?
+  paid         Boolean @default(false)
+  paidAt       DateTime?
+  externalId   String? // provider invoice id
+
+  createdAt    DateTime @default(now())
+  payments     Payment[]
+}
+
+model Payment {
+  id         String @id @default(cuid())
+  invoiceId  String
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  amountCents Int
+  currency   CurrencyCode @default(TRY)
+  provider   String
+  providerStatus String
+  providerData Json?
+
+  createdAt  DateTime @default(now())
+}
